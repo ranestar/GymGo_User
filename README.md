@@ -33,7 +33,7 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git](https://github.com/ranestar/gymgo.git)
+   git clone [https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git](https://github.com/ranestar/GymGo.git)
    cd fitness_app
 
 - [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
