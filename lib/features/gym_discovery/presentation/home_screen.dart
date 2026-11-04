@@ -5,7 +5,7 @@ import '../../../core/widgets/safe_network_image.dart';
 import 'gym_detail_page.dart';
 import 'discover_screen.dart';
 import '../../subscriptions/presentation/pass_purchase_screen.dart';
-import 'profile_screen.dart'; // പ്രൊഫൈൽ പേജ് ഇമ്പോർട്ട് ചെയ്തിരിക്കുന്നു
+import 'profile_screen.dart'; // Profile screen import
 
 class HomeScreen extends StatefulWidget {
   final String? userName;
@@ -20,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isDarkMode = true;
   String currentSelectedLocation = 'Mumbai H.W.';
 
-  // പ്രൊഫൈൽ ഡാറ്റ സ്റ്റേറ്റുകൾ
+  // Profile data states
   late String currentUserName;
   String currentUserProfileImage =
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop';
@@ -41,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
         gymHeaderImages[random.nextInt(gymHeaderImages.length)];
   }
 
-  // ലൊക്കേഷൻ മാറ്റുന്നതിനുള്ള ഡയലോഗ്
+  // Dialog to change location
   void _showLocationPickerModal() {
     showDialog(
       context: context,
@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // AI വർക്ക്ഔട്ട് പ്ലാൻ & ട്രെയിനിംഗ് അസിസ്റ്റന്റ് ഡയലോഗ്
+  // AI Workout Plan & Training Assistant dialog
   void _showWorkoutAssistantModal() {
     showDialog(
       context: context,
@@ -143,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Row(
                               children: [
-                                // ടോപ്പ് ലെഫ്റ്റ് പ്രൊഫൈൽ ഫോട്ടോ (ഇതിൽ തൊട്ടാൽ പ്രൊഫൈൽ പേജിലേക്ക് പോകും)
+                                // Top left profile photo (tap to navigate to profile page)
                                 GestureDetector(
                                   onTap: () {
                                     Navigator.push(
@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-                            // നോട്ടിഫിക്കേഷനും തീം മാറ്റാനുള്ള ബട്ടണുകളും
+                            // Notification and theme toggle buttons
                             Row(
                               children: [
                                 Container(
@@ -504,7 +504,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: 0,
         onTap: (index) {
           if (index == 1) {
-            // Discover ടാബ്
+            // Discover tab
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -512,10 +512,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           } else if (index == 2) {
-            // Workout Plan (AI Assistant) - ഏറ്റവും നടുവിൽ
+            // Workout Plan (AI Assistant) - center tab
             _showWorkoutAssistantModal();
           } else if (index == 3) {
-            // Passes ടാബ്
+            // Passes tab
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -524,7 +524,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           } else if (index == 4) {
-            // Profile - ഏറ്റവും വലതുവശത്ത് (പ്രൊഫൈൽ പേജിലേക്ക് പോകും)
+            // Profile - rightmost tab (navigates to profile page)
             Navigator.push(
               context,
               MaterialPageRoute(

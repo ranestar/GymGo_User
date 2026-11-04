@@ -16,7 +16,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   final TextEditingController _searchController = TextEditingController();
   String activeLocation = 'Mumbai (Current Location)';
 
-  // പാർട്ണർ ജിമ്മുകളുടെ സാമ്പിൾ ലിസ്റ്റ് (ലൊക്കേഷൻ അനുസരിച്ച് മാറുന്നത്)
+  // Sample list of partner gyms (varies by location)
   static const List<GymModel> allGyms = [
     GymModel(
       name: 'Urban Fitness',
@@ -99,7 +99,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ലൊക്കേഷൻ സെർച്ച് ബാർ
+            // Location search bar
             TextField(
               controller: _searchController,
               style: TextStyle(color: textColor),
@@ -127,7 +127,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             const SizedBox(height: 12),
 
-            // യൂസ് യുവർ കറന്റ് ലൊക്കേഷൻ ബട്ടൺ
+            // Use current location button
             OutlinedButton.icon(
               onPressed: _fetchCurrentLocation,
               icon: const Icon(Icons.my_location, size: 16),
@@ -142,7 +142,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             const SizedBox(height: 20),
 
-            // റിസൾട്ട് ഹെഡിങ്
+            // Results heading
             Text(
               'Partner Gyms near $activeLocation',
               style: TextStyle(
@@ -150,7 +150,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             const SizedBox(height: 12),
 
-            // ജിമ്മുകളുടെ ലിസ്റ്റ് (നീണ്ടു വരുന്ന രീതിയിൽ)
+            // Gyms list (scrollable list)
             Expanded(
               child: ListView.builder(
                 itemCount: allGyms.length,

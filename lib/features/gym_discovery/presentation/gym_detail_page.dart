@@ -27,12 +27,12 @@ class GymDetailPage extends StatefulWidget {
 class _GymDetailPageState extends State<GymDetailPage> {
   final TextEditingController _reviewController = TextEditingController();
 
-  // ജിം പാർട്ണർ ആപ്പിൽ നിന്ന് സിങ്ക് ചെയ്യുന്ന ഡാറ്റ (ഉദാഹരണത്തിന്)
+  // Data synced from gym partner app (for example)
   static const String contactNumber = '+91 98765 43210';
   static const String instagramHandle = '@urbanfitness_mumbai';
   static const String websiteUrl = 'www.urbanfitnesshybrid.com';
 
-  // സാമ്പിൾ റിവ്യൂസ്
+  // Sample reviews
   final List<Map<String, String>> reviews = [
     {
       'user': 'Rahul S.',
@@ -97,7 +97,7 @@ class _GymDetailPageState extends State<GymDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ജിം ഇമേജ് ഹെഡർ
+            // Gym image header
             SizedBox(
               height: 220,
               width: double.infinity,
@@ -162,7 +162,7 @@ class _GymDetailPageState extends State<GymDetailPage> {
                   const SizedBox(height: 20),
 
                   // ---------------------------------------------------------
-                  // ജിം പാർട്ണർ അപ്ഡേറ്റ് ചെയ്ത കോൺടാക്ട് & സോഷ്യൽ മീഡിയ ലിങ്കുകൾ
+                  // Contact & social media links updated by gym partner
                   // ---------------------------------------------------------
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -217,7 +217,7 @@ class _GymDetailPageState extends State<GymDetailPage> {
                   const SizedBox(height: 24),
 
                   // ---------------------------------------------------------
-                  // യൂസർ റിവ്യൂസ് & റേറ്റിംഗ്സ് സെക്ഷൻ (ഏറ്റവും അടിയിൽ)
+                  // User reviews & ratings section (at the bottom)
                   // ---------------------------------------------------------
                   Text('User Reviews & Feedback',
                       style: TextStyle(
@@ -226,7 +226,7 @@ class _GymDetailPageState extends State<GymDetailPage> {
                           fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
 
-                  // റിവ്യൂസ് ലിസ്റ്റ് (Column eliminates shrinkWrap overhead)
+                  // Reviews list (Column eliminates shrinkWrap overhead)
                   Column(
                     children: reviews.map((review) {
                       return Container(
@@ -272,7 +272,7 @@ class _GymDetailPageState extends State<GymDetailPage> {
 
                   const SizedBox(height: 16),
 
-                  // പുതിയ റിവ്യൂ എഴുതാനുള്ള ഇൻപുട്ട് ഫീൽഡ്
+                  // Input field to write a new review
                   TextField(
                     controller: _reviewController,
                     style: TextStyle(color: textColor),

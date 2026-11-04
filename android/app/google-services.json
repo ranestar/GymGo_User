@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "728988209635",
+    "project_id": "android-app-777",
+    "storage_bucket": "android-app-777.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:728988209635:android:51a14e0fb3646027e210d6",
+        "android_client_info": {
+          "package_name": "com.gymaggregator.fitness_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "728988209635-srqhgtkt2pu1buppaopr5upke0safllu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRhEFxrOPjqW5ShLtJkfgOqWrCuUuiil0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "728988209635-srqhgtkt2pu1buppaopr5upke0safllu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

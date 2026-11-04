@@ -10,7 +10,7 @@ class ProfileScreen extends StatefulWidget {
   final String initialBloodGroup;
   final bool isDarkMode;
   final Function(String, String)
-      onProfileUpdated; // ഹോം സ്ക്രീൻ ഡാറ്റ സിങ്ക് ചെയ്യാൻ
+      onProfileUpdated; // To sync home screen data
 
   const ProfileScreen({
     super.key,
@@ -38,7 +38,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late String selectedBloodGroup;
   bool _pushNotificationsEnabled = true;
 
-  // സാമ്പിൾ പ്രൊഫൈൽ ഇമേജ് (ഇത് ലോക്കൽ സ്റ്റോറേജ് അല്ലെങ്കിൽ ഗാലറി വഴി മാറ്റാവുന്നതാണ്)
+  // Sample profile image (can be changed via local storage or gallery)
   String profileImageUrl =
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop';
 
@@ -119,7 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ---------------------------------------------------------
-            // പ്രൊഫൈൽ പിക്ചർ സെക്ഷൻ
+            // Profile picture section
             // ---------------------------------------------------------
             Center(
               child: Stack(
@@ -133,9 +133,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     right: 0,
                     child: GestureDetector(
                       onTap: () {
-                        // ഇവിടെ ഗാലറി തുറക്കാനുള്ള കോഡ് നൽകാം
+                        // Code to open gallery can be added here
                         setState(() {
-                          // ഉദാഹരണത്തിനായി ഇമേജ് അപ്ഡേറ്റ് ചെയ്യുന്നു
+                          // Updating image for example
                           profileImageUrl =
                               'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?q=80&w=200&auto=format&fit=crop';
                         });
@@ -167,7 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 24),
 
             // ---------------------------------------------------------
-            // പേഴ്സണൽ ഇൻഫർമേഷൻ എഡിറ്റിംഗ് സെക്ഷൻ
+            // Personal information editing section
             // ---------------------------------------------------------
             Text(
               'Personal Information',
@@ -259,7 +259,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 30),
 
             // ---------------------------------------------------------
-            // അക്കൗണ്ട് സെറ്റിംഗ്സ് സെക്ഷൻ
+            // Account settings section
             // ---------------------------------------------------------
             Text(
               'Account Settings',

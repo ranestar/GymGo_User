@@ -105,7 +105,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 25),
 
-              // 1. പേര് (Full Name - അക്ഷരങ്ങൾ മാത്രം)
+              // 1. Full Name (Letters only)
               TextFormField(
                 controller: _nameController,
                 style: TextStyle(color: textColor),
@@ -128,7 +128,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 2. ജെൻഡർ സെലക്ഷൻ (Dropdown - താഴത്തേക്ക് ലിസ്റ്റ് തുറക്കുന്നത്)
+              // 2. Gender Selection (Dropdown)
               DropdownButtonFormField<String>(
                 initialValue: selectedGender,
                 dropdownColor: cardColor,
@@ -156,7 +156,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 3. വയസ്സ് (Age - നമ്പറുകൾ മാത്രം)
+              // 3. Age (Numbers only)
               TextFormField(
                 controller: _ageController,
                 keyboardType: TextInputType.number,
@@ -178,7 +178,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 4. ഹൈറ്റ് (Height in CM - നമ്പറുകളും ഡെസിമലും അനുവദനീയം)
+              // 4. Height (Height in CM - numbers and decimals allowed)
               TextFormField(
                 controller: _heightController,
                 keyboardType:
@@ -203,7 +203,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 5. വെയിറ്റ് (Weight in KG - നമ്പറുകളും ഡെസിമലും അനുവദനീയം)
+              // 5. Weight (Weight in KG - numbers and decimals allowed)
               TextFormField(
                 controller: _weightController,
                 keyboardType:
@@ -228,7 +228,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 6. ബ്ലഡ് ഗ്രൂപ്പ് (Blood Group Dropdown)
+              // 6. Blood Group (Blood Group Dropdown)
               DropdownButtonFormField<String>(
                 initialValue: selectedBloodGroup,
                 dropdownColor: cardColor,
@@ -256,7 +256,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 40),
 
-              // സേവ് & ഹോം പേജിലേക്ക് പോകുന്ന ബട്ടൺ
+              // Save & Continue Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -269,7 +269,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   ),
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                      // വിജയകരമായി സബ്മിറ്റ് ചെയ്താൽ ഹോം പേജിലേക്ക് ഓട്ടോമാറ്റിക്കായി നാവിഗേറ്റ് ചെയ്യും[cite: 1]
+                      // Automatically navigate to Home Screen on successful submission
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
