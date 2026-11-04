@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme_palette.dart';
 
 class PassPurchaseScreen extends StatefulWidget {
   final bool isDarkMode;
@@ -11,7 +12,7 @@ class PassPurchaseScreen extends StatefulWidget {
 class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
   int selectedIndex = 0;
 
-  final List<Map<String, dynamic>> passPlans = [
+  static const List<Map<String, dynamic>> passPlans = [
     {
       'title': 'Single Day Pass',
       'credits': '10 Credits',
@@ -34,13 +35,12 @@ class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDarkMode;
-    final bgColor = isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final cardColor =
-        isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5);
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final subTextColor = isDark ? Colors.white70 : Colors.black54;
-    final borderColor = isDark ? Colors.white12 : Colors.black12;
+    final palette = AppThemePalette.of(widget.isDarkMode);
+    final bgColor = palette.background;
+    final cardColor = palette.card;
+    final textColor = palette.text;
+    final subTextColor = palette.subText;
+    final borderColor = palette.border;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -70,6 +70,7 @@ class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
                 itemBuilder: (context, index) {
                   final plan = passPlans[index];
                   final isSelected = selectedIndex == index;
+                  final isPopular = plan['popular'] as bool? ?? false;
 
                   return GestureDetector(
                     onTap: () {
@@ -95,14 +96,14 @@ class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                plan['title']!,
+                                plan['title'] as String,
                                 style: TextStyle(
                                   color: textColor,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              if (plan['popular'])
+                              if (isPopular)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 4),
@@ -126,7 +127,7 @@ class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                plan['credits']!,
+                                plan['credits'] as String,
                                 style: TextStyle(
                                   color: textColor,
                                   fontSize: 22,
@@ -134,7 +135,7 @@ class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
                                 ),
                               ),
                               Text(
-                                plan['price']!,
+                                plan['price'] as String,
                                 style: TextStyle(
                                   color: textColor,
                                   fontSize: 18,
@@ -155,13 +156,16 @@ class _PassPurchaseScreenState extends State<PassPurchaseScreen> {
               height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
+                  backgroundColor:
+                      widget.isDarkMode ? Colors.white : Colors.black,
+                  foregroundColor:
+                      widget.isDarkMode ? Colors.black : Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 onPressed: () {
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                         content: Text('Pass Purchased Successfully!')),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/theme/app_theme_palette.dart';
 import '../../gym_discovery/presentation/home_screen.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
@@ -20,8 +21,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   String? selectedGender;
   String? selectedBloodGroup;
 
-  final List<String> genderOptions = ['Male', 'Female', 'Non-Binary'];
-  final List<String> bloodGroups = [
+  static const List<String> genderOptions = ['Male', 'Female', 'Non-Binary'];
+  static const List<String> bloodGroups = [
     'A+',
     'A-',
     'B+',
@@ -32,17 +33,52 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     'O-'
   ];
 
+  static final RegExp _nameRegex = RegExp(r'[a-zA-Z\s]');
+  static final RegExp _decimalRegex = RegExp(r'^\d*\.?\d*');
+
   bool isDarkMode = true;
 
   @override
+  void dispose() {
+    _nameController.dispose();
+    _ageController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _buildInputDecoration({
+    required String labelText,
+    required IconData prefixIcon,
+    required Color cardColor,
+    required Color subTextColor,
+    required Color borderColor,
+  }) {
+    return InputDecoration(
+      labelText: labelText,
+      labelStyle: TextStyle(color: subTextColor),
+      filled: true,
+      fillColor: cardColor,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      prefixIcon: Icon(prefixIcon, color: subTextColor),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bgColor =
-        isDarkMode ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final cardColor =
-        isDarkMode ? const Color(0xFF121212) : const Color(0xFFF5F5F5);
-    final textColor = isDarkMode ? Colors.white : Colors.black87;
-    final subTextColor = isDarkMode ? Colors.white70 : Colors.black54;
-    final borderColor = isDarkMode ? Colors.white12 : Colors.black12;
+    final palette = AppThemePalette.of(isDarkMode);
+    final bgColor = palette.background;
+    final cardColor = palette.card;
+    final textColor = palette.text;
+    final subTextColor = palette.subText;
+    final borderColor = palette.border;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -74,20 +110,17 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 controller: _nameController,
                 style: TextStyle(color: textColor),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
+                  FilteringTextInputFormatter.allow(_nameRegex),
                 ],
-                decoration: InputDecoration(
+                decoration: _buildInputDecoration(
                   labelText: 'Full Name',
-                  labelStyle: TextStyle(color: subTextColor),
-                  filled: true,
-                  fillColor: cardColor,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor)),
-                  prefixIcon: Icon(Icons.person_outline, color: subTextColor),
+                  prefixIcon: Icons.person_outline,
+                  cardColor: cardColor,
+                  subTextColor: subTextColor,
+                  borderColor: borderColor,
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Please enter your name';
                   }
                   return null;
@@ -100,15 +133,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 initialValue: selectedGender,
                 dropdownColor: cardColor,
                 style: TextStyle(color: textColor, fontSize: 16),
-                decoration: InputDecoration(
+                decoration: _buildInputDecoration(
                   labelText: 'Select Gender',
-                  labelStyle: TextStyle(color: subTextColor),
-                  filled: true,
-                  fillColor: cardColor,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor)),
-                  prefixIcon: Icon(Icons.wc, color: subTextColor),
+                  prefixIcon: Icons.wc,
+                  cardColor: cardColor,
+                  subTextColor: subTextColor,
+                  borderColor: borderColor,
                 ),
                 items: genderOptions.map((String gender) {
                   return DropdownMenuItem<String>(
@@ -132,18 +162,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 keyboardType: TextInputType.number,
                 style: TextStyle(color: textColor),
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
+                decoration: _buildInputDecoration(
                   labelText: 'Age (Years)',
-                  labelStyle: TextStyle(color: subTextColor),
-                  filled: true,
-                  fillColor: cardColor,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor)),
-                  prefixIcon: Icon(Icons.calendar_today, color: subTextColor),
+                  prefixIcon: Icons.calendar_today,
+                  cardColor: cardColor,
+                  subTextColor: subTextColor,
+                  borderColor: borderColor,
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Please enter your age';
                   }
                   return null;
@@ -158,20 +185,17 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 style: TextStyle(color: textColor),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                  FilteringTextInputFormatter.allow(_decimalRegex),
                 ],
-                decoration: InputDecoration(
+                decoration: _buildInputDecoration(
                   labelText: 'Height (in cm)',
-                  labelStyle: TextStyle(color: subTextColor),
-                  filled: true,
-                  fillColor: cardColor,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor)),
-                  prefixIcon: Icon(Icons.height, color: subTextColor),
+                  prefixIcon: Icons.height,
+                  cardColor: cardColor,
+                  subTextColor: subTextColor,
+                  borderColor: borderColor,
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Please enter your height in cm';
                   }
                   return null;
@@ -186,20 +210,17 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 style: TextStyle(color: textColor),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                  FilteringTextInputFormatter.allow(_decimalRegex),
                 ],
-                decoration: InputDecoration(
+                decoration: _buildInputDecoration(
                   labelText: 'Weight (in kg)',
-                  labelStyle: TextStyle(color: subTextColor),
-                  filled: true,
-                  fillColor: cardColor,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor)),
-                  prefixIcon: Icon(Icons.fitness_center, color: subTextColor),
+                  prefixIcon: Icons.fitness_center,
+                  cardColor: cardColor,
+                  subTextColor: subTextColor,
+                  borderColor: borderColor,
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Please enter your weight in kg';
                   }
                   return null;
@@ -212,15 +233,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 initialValue: selectedBloodGroup,
                 dropdownColor: cardColor,
                 style: TextStyle(color: textColor, fontSize: 16),
-                decoration: InputDecoration(
+                decoration: _buildInputDecoration(
                   labelText: 'Blood Group',
-                  labelStyle: TextStyle(color: subTextColor),
-                  filled: true,
-                  fillColor: cardColor,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: borderColor)),
-                  prefixIcon: Icon(Icons.water_drop, color: subTextColor),
+                  prefixIcon: Icons.water_drop,
+                  cardColor: cardColor,
+                  subTextColor: subTextColor,
+                  borderColor: borderColor,
                 ),
                 items: bloodGroups.map((String bg) {
                   return DropdownMenuItem<String>(
@@ -256,7 +274,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              HomeScreen(userName: _nameController.text),
+                              HomeScreen(userName: _nameController.text.trim()),
                         ),
                       );
                     }

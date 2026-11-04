@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/models/gym_model.dart';
+import '../../../core/theme/app_theme_palette.dart';
+import '../../../core/widgets/safe_network_image.dart';
 import 'gym_detail_page.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -14,63 +17,70 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   String activeLocation = 'Mumbai (Current Location)';
 
   // പാർട്ണർ ജിമ്മുകളുടെ സാമ്പിൾ ലിസ്റ്റ് (ലൊക്കേഷൻ അനുസരിച്ച് മാറുന്നത്)
-  final List<Map<String, String>> allGyms = [
-    {
-      'name': 'Urban Fitness',
-      'location': 'Andheri West, Mumbai',
-      'price': '₹120/Visit',
-      'details': 'AC, Shower, Premium Equipment',
-      'rating': '4.5',
-      'image':
+  static const List<GymModel> allGyms = [
+    GymModel(
+      name: 'Urban Fitness',
+      location: 'Andheri West, Mumbai',
+      price: '₹120/Visit',
+      details: 'AC, Shower, Premium Equipment',
+      rating: '4.5',
+      imageUrl:
           'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=300&auto=format&fit=crop',
-    },
-    {
-      'name': 'FitLife Gym',
-      'location': 'Bandra West, Mumbai',
-      'price': '₹150/Visit',
-      'details': 'AC, Cardio Zone, CrossFit',
-      'rating': '4.3',
-      'image':
+    ),
+    GymModel(
+      name: 'FitLife Gym',
+      location: 'Bandra West, Mumbai',
+      price: '₹150/Visit',
+      details: 'AC, Cardio Zone, CrossFit',
+      rating: '4.3',
+      imageUrl:
           'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=300&auto=format&fit=crop',
-    },
-    {
-      'name': 'Iron Core Fitness',
-      'location': 'Powai, Mumbai',
-      'price': '₹140/Visit',
-      'details': 'Open 24/7, Strength Training',
-      'rating': '4.7',
-      'image':
+    ),
+    GymModel(
+      name: 'Iron Core Fitness',
+      location: 'Powai, Mumbai',
+      price: '₹140/Visit',
+      details: 'Open 24/7, Strength Training',
+      rating: '4.7',
+      imageUrl:
           'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=300&auto=format&fit=crop',
-    },
+    ),
   ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _fetchCurrentLocation() {
     setState(() {
       activeLocation = 'Andheri West, Mumbai';
       _searchController.text = activeLocation;
     });
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Fetched current location successfully!')),
     );
   }
 
   void _searchLocation() {
-    if (_searchController.text.isNotEmpty) {
+    final query = _searchController.text.trim();
+    if (query.isNotEmpty) {
       setState(() {
-        activeLocation = _searchController.text;
+        activeLocation = query;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDarkMode;
-    final bgColor = isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final cardColor =
-        isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5);
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final subTextColor = isDark ? Colors.white70 : Colors.black54;
-    final borderColor = isDark ? Colors.white12 : Colors.black12;
+    final palette = AppThemePalette.of(widget.isDarkMode);
+    final bgColor = palette.background;
+    final cardColor = palette.card;
+    final textColor = palette.text;
+    final subTextColor = palette.subText;
+    final borderColor = palette.border;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -93,12 +103,17 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             TextField(
               controller: _searchController,
               style: TextStyle(color: textColor),
+              onSubmitted: (_) => _searchLocation(),
               decoration: InputDecoration(
                 hintText: 'Search area, city or locality...',
                 hintStyle: TextStyle(color: subTextColor),
                 filled: true,
                 fillColor: cardColor,
                 border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: borderColor),
                 ),
@@ -147,12 +162,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => GymDetailPage(
-                            gymName: '${gym['name']} (${gym['location']})',
-                            gymPrice: gym['price']!,
-                            gymDetails: gym['details']!,
-                            gymRating: gym['rating']!,
-                            gymImageUrl: gym['image']!,
-                            isDarkMode: isDark,
+                            gymName: '${gym.name} (${gym.location})',
+                            gymPrice: gym.price,
+                            gymDetails: gym.details,
+                            gymRating: gym.rating,
+                            gymImageUrl: gym.imageUrl,
+                            isDarkMode: widget.isDarkMode,
                           ),
                         ),
                       );
@@ -169,8 +184,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ClipRRect(
                             borderRadius: const BorderRadius.horizontal(
                                 left: Radius.circular(12)),
-                            child: Image.network(
-                              gym['image']!,
+                            child: SafeNetworkImage(
+                              imageUrl: gym.imageUrl,
                               height: 100,
                               width: 100,
                               fit: BoxFit.cover,
@@ -183,7 +198,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    gym['name']!,
+                                    gym.name,
                                     style: TextStyle(
                                         color: textColor,
                                         fontWeight: FontWeight.bold,
@@ -193,13 +208,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    gym['location']!,
+                                    gym.location,
                                     style: TextStyle(
                                         color: subTextColor, fontSize: 12),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    gym['price']!,
+                                    gym.price,
                                     style: const TextStyle(
                                         color: Colors.greenAccent,
                                         fontWeight: FontWeight.bold,
@@ -211,7 +226,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                       const Icon(Icons.star,
                                           color: Colors.amber, size: 12),
                                       const SizedBox(width: 4),
-                                      Text(gym['rating']!,
+                                      Text(gym.rating,
                                           style: TextStyle(
                                               color: subTextColor,
                                               fontSize: 11)),

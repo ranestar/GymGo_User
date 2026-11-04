@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
+import '../../../core/theme/app_theme_palette.dart';
+import '../../../core/widgets/safe_network_image.dart';
 import 'gym_detail_page.dart';
 import 'discover_screen.dart';
 import '../../subscriptions/presentation/pass_purchase_screen.dart';
@@ -23,7 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentUserProfileImage =
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop';
 
-  final List<String> gymHeaderImages = [
+  static const List<String> gymHeaderImages = [
     'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1000&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1000&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1000&auto=format&fit=crop',
@@ -41,80 +43,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ലൊക്കേഷൻ മാറ്റുന്നതിനുള്ള ഡയലോഗ്
   void _showLocationPickerModal() {
-    final TextEditingController locationController = TextEditingController();
-
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: isDarkMode ? const Color(0xFF121212) : Colors.white,
-          title: Text(
-            'Select Your Location',
-            style: TextStyle(
-                color: isDarkMode ? Colors.white : Colors.black87,
-                fontSize: 16),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () {
-                  setState(() {
-                    currentSelectedLocation = 'Andheri West, Mumbai';
-                  });
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content:
-                            Text('Current location fetched successfully!')),
-                  );
-                },
-                icon: const Icon(Icons.my_location, size: 16),
-                label: const Text('Use Current Location'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: isDarkMode ? Colors.white : Colors.black,
-                  minimumSize: const Size(double.infinity, 40),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text('OR SEARCH AREA',
-                  style: TextStyle(color: Colors.grey, fontSize: 11)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: locationController,
-                style:
-                    TextStyle(color: isDarkMode ? Colors.white : Colors.black),
-                decoration: InputDecoration(
-                  hintText: 'e.g. Bandra, Powai, Andheri',
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  filled: true,
-                  fillColor: isDarkMode ? Colors.black : Colors.grey[200],
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                  prefixIcon: const Icon(Icons.search, color: Colors.grey),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isDarkMode ? Colors.white : Colors.black,
-                    foregroundColor: isDarkMode ? Colors.black : Colors.white,
-                  ),
-                  onPressed: () {
-                    if (locationController.text.isNotEmpty) {
-                      setState(() {
-                        currentSelectedLocation = locationController.text;
-                      });
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text('Apply Location'),
-                ),
-              ),
-            ],
-          ),
+      builder: (dialogContext) {
+        return _LocationPickerDialog(
+          isDarkMode: isDarkMode,
+          onLocationSelected: (newLocation) {
+            setState(() {
+              currentSelectedLocation = newLocation;
+            });
+          },
         );
       },
     );
@@ -124,25 +62,22 @@ class _HomeScreenState extends State<HomeScreen> {
   void _showWorkoutAssistantModal() {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
+        final palette = AppThemePalette.of(isDarkMode);
         return AlertDialog(
-          backgroundColor: isDarkMode ? const Color(0xFF121212) : Colors.white,
+          backgroundColor: palette.card,
           title: Text(
             'AI Workout & Training Assistant',
             style: TextStyle(
-                color: isDarkMode ? Colors.white : Colors.black87,
-                fontSize: 18,
-                fontWeight: FontWeight.bold),
+                color: palette.text, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           content: Text(
             'Future AI integration will provide customized hybrid workout routines, recovery schedules, and fitness tracking right here to match your travel and work lifestyle.',
-            style: TextStyle(
-                color: isDarkMode ? Colors.white70 : Colors.black54,
-                fontSize: 14),
+            style: TextStyle(color: palette.subText, fontSize: 14),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Got it',
                   style: TextStyle(color: Colors.blueAccent)),
             ),
@@ -154,16 +89,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    final topPadding = mediaQuery.padding.top;
+    final screenSize = MediaQuery.sizeOf(context);
+    final topPadding = MediaQuery.paddingOf(context).top;
 
-    final bgColor =
-        isDarkMode ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final cardColor =
-        isDarkMode ? const Color(0xFF121212) : const Color(0xFFF5F5F5);
-    final textColor = isDarkMode ? Colors.white : Colors.black87;
-    final subTextColor = isDarkMode ? Colors.white70 : Colors.black54;
-    final containerBorderColor = isDarkMode ? Colors.white12 : Colors.black12;
+    final palette = AppThemePalette.of(isDarkMode);
+    final bgColor = palette.background;
+    final cardColor = palette.card;
+    final textColor = palette.text;
+    final subTextColor = palette.subText;
+    final containerBorderColor = palette.border;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -172,13 +106,14 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: mediaQuery.size.height * 0.32,
+              height: screenSize.height * 0.32,
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: Image.network(
-                      currentHeaderImage,
+                    child: SafeNetworkImage(
+                      imageUrl: currentHeaderImage,
                       fit: BoxFit.cover,
+                      placeholderIcon: Icons.fitness_center,
                     ),
                   ),
                   Positioned.fill(
@@ -428,8 +363,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-                        _buildGymCard(
-                          context: context,
+                        _GymCardItem(
                           name: 'Urban Fitness ($currentSelectedLocation)',
                           price: '₹120/Visit',
                           details: 'AC, Shower, Premium Equipment',
@@ -438,13 +372,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               'https://tile.openstreetmap.org/15/23382/14795.png',
                           gymImageUrl:
                               'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=300&auto=format&fit=crop',
+                          isDarkMode: isDarkMode,
                           cardColor: cardColor,
                           textColor: textColor,
                           subTextColor: subTextColor,
                         ),
                         const SizedBox(width: 12),
-                        _buildGymCard(
-                          context: context,
+                        _GymCardItem(
                           name: 'FitLife Gym ($currentSelectedLocation)',
                           price: '₹150/Visit',
                           details: 'AC, Cardio Zone, CrossFit',
@@ -453,6 +387,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'https://tile.openstreetmap.org/15/23382/14796.png',
                           gymImageUrl:
                               'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=300&auto=format&fit=crop',
+                          isDarkMode: isDarkMode,
                           cardColor: cardColor,
                           textColor: textColor,
                           subTextColor: subTextColor,
@@ -542,10 +477,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Image.network(
-                            'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=HybridGymCheckIn',
+                          child: const SafeNetworkImage(
+                            imageUrl:
+                                'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=HybridGymCheckIn',
                             height: 50,
                             width: 50,
+                            fit: BoxFit.contain,
+                            placeholderIcon: Icons.qr_code,
                           ),
                         ),
                       ],
@@ -621,19 +559,36 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
 
-  Widget _buildGymCard({
-    required BuildContext context,
-    required String name,
-    required String price,
-    required String details,
-    required String rating,
-    required String mapImageUrl,
-    required String gymImageUrl,
-    required Color cardColor,
-    required Color textColor,
-    required Color subTextColor,
-  }) {
+/// Extracted widget for gym card in horizontal list, enabling efficient element reuse and repaints.
+class _GymCardItem extends StatelessWidget {
+  final String name;
+  final String price;
+  final String details;
+  final String rating;
+  final String mapImageUrl;
+  final String gymImageUrl;
+  final bool isDarkMode;
+  final Color cardColor;
+  final Color textColor;
+  final Color subTextColor;
+
+  const _GymCardItem({
+    required this.name,
+    required this.price,
+    required this.details,
+    required this.rating,
+    required this.mapImageUrl,
+    required this.gymImageUrl,
+    required this.isDarkMode,
+    required this.cardColor,
+    required this.textColor,
+    required this.subTextColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -665,19 +620,24 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: ClipRRect(
+                    child: SafeNetworkImage(
+                      imageUrl: mapImageUrl,
+                      fit: BoxFit.cover,
                       borderRadius:
                           const BorderRadius.vertical(top: Radius.circular(12)),
-                      child: Image.network(mapImageUrl, fit: BoxFit.cover),
+                      placeholderIcon: Icons.map,
                     ),
                   ),
                   Positioned(
                     right: 8,
                     top: 8,
-                    child: ClipRRect(
+                    child: SafeNetworkImage(
+                      imageUrl: gymImageUrl,
+                      height: 40,
+                      width: 40,
+                      fit: BoxFit.cover,
                       borderRadius: BorderRadius.circular(6),
-                      child: Image.network(gymImageUrl,
-                          height: 40, width: 40, fit: BoxFit.cover),
+                      placeholderIcon: Icons.fitness_center,
                     ),
                   ),
                 ],
@@ -718,6 +678,100 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Stateful dialog that encapsulates and properly disposes the location text controller.
+class _LocationPickerDialog extends StatefulWidget {
+  final bool isDarkMode;
+  final ValueChanged<String> onLocationSelected;
+
+  const _LocationPickerDialog({
+    required this.isDarkMode,
+    required this.onLocationSelected,
+  });
+
+  @override
+  State<_LocationPickerDialog> createState() => _LocationPickerDialogState();
+}
+
+class _LocationPickerDialogState extends State<_LocationPickerDialog> {
+  final TextEditingController _locationController = TextEditingController();
+
+  @override
+  void dispose() {
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppThemePalette.of(widget.isDarkMode);
+    return AlertDialog(
+      backgroundColor: palette.card,
+      title: Text(
+        'Select Your Location',
+        style: TextStyle(color: palette.text, fontSize: 16),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () {
+              widget.onLocationSelected('Andheri West, Mumbai');
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text('Current location fetched successfully!')),
+              );
+            },
+            icon: const Icon(Icons.my_location, size: 16),
+            label: const Text('Use Current Location'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: palette.text,
+              minimumSize: const Size(double.infinity, 40),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text('OR SEARCH AREA',
+              style: TextStyle(color: Colors.grey, fontSize: 11)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _locationController,
+            style: TextStyle(color: palette.text),
+            decoration: InputDecoration(
+              hintText: 'e.g. Bandra, Powai, Andheri',
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: widget.isDarkMode ? Colors.black : Colors.grey[200],
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              prefixIcon: const Icon(Icons.search, color: Colors.grey),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor:
+                    widget.isDarkMode ? Colors.white : Colors.black,
+                foregroundColor:
+                    widget.isDarkMode ? Colors.black : Colors.white,
+              ),
+              onPressed: () {
+                final text = _locationController.text.trim();
+                if (text.isNotEmpty) {
+                  widget.onLocationSelected(text);
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('Apply Location'),
+            ),
+          ),
+        ],
       ),
     );
   }

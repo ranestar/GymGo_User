@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme_palette.dart';
+import '../../../core/widgets/safe_network_image.dart';
 
 class GymDetailPage extends StatefulWidget {
   final String gymName;
@@ -26,9 +28,9 @@ class _GymDetailPageState extends State<GymDetailPage> {
   final TextEditingController _reviewController = TextEditingController();
 
   // ജിം പാർട്ണർ ആപ്പിൽ നിന്ന് സിങ്ക് ചെയ്യുന്ന ഡാറ്റ (ഉദാഹരണത്തിന്)
-  final String contactNumber = '+91 98765 43210';
-  final String instagramHandle = '@urbanfitness_mumbai';
-  final String websiteUrl = 'www.urbanfitnesshybrid.com';
+  static const String contactNumber = '+91 98765 43210';
+  static const String instagramHandle = '@urbanfitness_mumbai';
+  static const String websiteUrl = 'www.urbanfitnesshybrid.com';
 
   // സാമ്പിൾ റിവ്യൂസ്
   final List<Map<String, String>> reviews = [
@@ -46,16 +48,24 @@ class _GymDetailPageState extends State<GymDetailPage> {
     },
   ];
 
+  @override
+  void dispose() {
+    _reviewController.dispose();
+    super.dispose();
+  }
+
   void _addReview() {
-    if (_reviewController.text.isNotEmpty) {
+    final text = _reviewController.text.trim();
+    if (text.isNotEmpty) {
       setState(() {
         reviews.insert(0, {
           'user': 'Current User',
-          'comment': _reviewController.text,
+          'comment': text,
           'rating': '5.0',
         });
         _reviewController.clear();
       });
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Review added successfully!')),
       );
@@ -64,13 +74,12 @@ class _GymDetailPageState extends State<GymDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDarkMode;
-    final bgColor = isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final cardColor =
-        isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5);
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final subTextColor = isDark ? Colors.white70 : Colors.black54;
-    final borderColor = isDark ? Colors.white12 : Colors.black12;
+    final palette = AppThemePalette.of(widget.isDarkMode);
+    final bgColor = palette.background;
+    final cardColor = palette.card;
+    final textColor = palette.text;
+    final subTextColor = palette.subText;
+    final borderColor = palette.border;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -92,9 +101,10 @@ class _GymDetailPageState extends State<GymDetailPage> {
             SizedBox(
               height: 220,
               width: double.infinity,
-              child: Image.network(
-                widget.gymImageUrl,
+              child: SafeNetworkImage(
+                imageUrl: widget.gymImageUrl,
                 fit: BoxFit.cover,
+                placeholderIcon: Icons.fitness_center,
               ),
             ),
             Padding(
@@ -216,13 +226,9 @@ class _GymDetailPageState extends State<GymDetailPage> {
                           fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
 
-                  // റിവ്യൂസ് ലിസ്റ്റ്
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: reviews.length,
-                    itemBuilder: (context, index) {
-                      final review = reviews[index];
+                  // റിവ്യൂസ് ലിസ്റ്റ് (Column eliminates shrinkWrap overhead)
+                  Column(
+                    children: reviews.map((review) {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(12),
@@ -261,7 +267,7 @@ class _GymDetailPageState extends State<GymDetailPage> {
                           ],
                         ),
                       );
-                    },
+                    }).toList(),
                   ),
 
                   const SizedBox(height: 16),
@@ -270,12 +276,16 @@ class _GymDetailPageState extends State<GymDetailPage> {
                   TextField(
                     controller: _reviewController,
                     style: TextStyle(color: textColor),
+                    onSubmitted: (_) => _addReview(),
                     decoration: InputDecoration(
                       hintText: 'Write your review about this gym...',
                       hintStyle: TextStyle(color: subTextColor),
                       filled: true,
                       fillColor: cardColor,
                       border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: borderColor)),
+                      enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: BorderSide(color: borderColor)),
                       suffixIcon: IconButton(

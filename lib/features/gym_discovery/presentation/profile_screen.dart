@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme_palette.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String initialName;
@@ -35,6 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   late String selectedGender;
   late String selectedBloodGroup;
+  bool _pushNotificationsEnabled = true;
 
   // സാമ്പിൾ പ്രൊഫൈൽ ഇമേജ് (ഇത് ലോക്കൽ സ്റ്റോറേജ് അല്ലെങ്കിൽ ഗാലറി വഴി മാറ്റാവുന്നതാണ്)
   String profileImageUrl =
@@ -51,22 +53,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
     selectedBloodGroup = widget.initialBloodGroup;
   }
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _ageController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
   void _saveProfile() {
-    widget.onProfileUpdated(_nameController.text, profileImageUrl);
+    widget.onProfileUpdated(_nameController.text.trim(), profileImageUrl);
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Profile updated successfully!')),
     );
   }
 
+  InputDecoration _buildFieldDecoration({
+    required String labelText,
+    required Color cardColor,
+    required Color subTextColor,
+    required Color borderColor,
+  }) {
+    return InputDecoration(
+      labelText: labelText,
+      labelStyle: TextStyle(color: subTextColor),
+      filled: true,
+      fillColor: cardColor,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: borderColor),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDarkMode;
-    final bgColor = isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final cardColor =
-        isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5);
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final subTextColor = isDark ? Colors.white70 : Colors.black54;
-    final borderColor = isDark ? Colors.white12 : Colors.black12;
+    final palette = AppThemePalette.of(widget.isDarkMode);
+    final bgColor = palette.background;
+    final cardColor = palette.card;
+    final textColor = palette.text;
+    final subTextColor = palette.subText;
+    final borderColor = palette.border;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -107,7 +140,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?q=80&w=200&auto=format&fit=crop';
                         });
                         widget.onProfileUpdated(
-                            _nameController.text, profileImageUrl);
+                            _nameController.text.trim(), profileImageUrl);
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                               content: Text('Profile picture updated!')),
@@ -116,12 +150,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white : Colors.black,
+                          color: widget.isDarkMode ? Colors.white : Colors.black,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.camera_alt,
-                          color: isDark ? Colors.black : Colors.white,
+                          color: widget.isDarkMode ? Colors.black : Colors.white,
                           size: 18,
                         ),
                       ),
@@ -145,14 +179,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             TextField(
               controller: _nameController,
               style: TextStyle(color: textColor),
-              decoration: InputDecoration(
+              decoration: _buildFieldDecoration(
                 labelText: 'Full Name',
-                labelStyle: TextStyle(color: subTextColor),
-                filled: true,
-                fillColor: cardColor,
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: borderColor)),
+                cardColor: cardColor,
+                subTextColor: subTextColor,
+                borderColor: borderColor,
               ),
             ),
             const SizedBox(height: 12),
@@ -164,14 +195,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _ageController,
                     keyboardType: TextInputType.number,
                     style: TextStyle(color: textColor),
-                    decoration: InputDecoration(
+                    decoration: _buildFieldDecoration(
                       labelText: 'Age',
-                      labelStyle: TextStyle(color: subTextColor),
-                      filled: true,
-                      fillColor: cardColor,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: borderColor)),
+                      cardColor: cardColor,
+                      subTextColor: subTextColor,
+                      borderColor: borderColor,
                     ),
                   ),
                 ),
@@ -181,14 +209,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _heightController,
                     keyboardType: TextInputType.number,
                     style: TextStyle(color: textColor),
-                    decoration: InputDecoration(
+                    decoration: _buildFieldDecoration(
                       labelText: 'Height (cm)',
-                      labelStyle: TextStyle(color: subTextColor),
-                      filled: true,
-                      fillColor: cardColor,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: borderColor)),
+                      cardColor: cardColor,
+                      subTextColor: subTextColor,
+                      borderColor: borderColor,
                     ),
                   ),
                 ),
@@ -203,14 +228,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _weightController,
                     keyboardType: TextInputType.number,
                     style: TextStyle(color: textColor),
-                    decoration: InputDecoration(
+                    decoration: _buildFieldDecoration(
                       labelText: 'Weight (kg)',
-                      labelStyle: TextStyle(color: subTextColor),
-                      filled: true,
-                      fillColor: cardColor,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: borderColor)),
+                      cardColor: cardColor,
+                      subTextColor: subTextColor,
+                      borderColor: borderColor,
                     ),
                   ),
                 ),
@@ -223,8 +245,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               height: 45,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
+                  backgroundColor: widget.isDarkMode ? Colors.white : Colors.black,
+                  foregroundColor: widget.isDarkMode ? Colors.black : Colors.white,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
                 ),
@@ -260,9 +282,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     title: Text('Push Notifications',
                         style: TextStyle(color: textColor)),
                     trailing: Switch(
-                      value: true,
-                      activeThumbColor: isDark ? Colors.white : Colors.black,
-                      onChanged: (val) {},
+                      value: _pushNotificationsEnabled,
+                      activeThumbColor:
+                          widget.isDarkMode ? Colors.white : Colors.black,
+                      onChanged: (val) {
+                        setState(() {
+                          _pushNotificationsEnabled = val;
+                        });
+                      },
                     ),
                   ),
                   Divider(height: 1, color: borderColor),
@@ -278,8 +305,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ListTile(
                     leading: const Icon(Icons.logout, color: Colors.redAccent),
                     title: const Text('Log Out',
-                        style: const TextStyle(color: Colors.redAccent)),
+                        style: TextStyle(color: Colors.redAccent)),
                     onTap: () {
+                      if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                             content: Text('Logged out successfully')),
