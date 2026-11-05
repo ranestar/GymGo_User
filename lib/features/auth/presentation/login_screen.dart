@@ -26,44 +26,52 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // 1. Google Sign-In logic
+  // 1. Google Sign-In Logic
   Future<void> _signInWithGoogle() async {
     setState(() => _isLoading = true);
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      final GoogleSignInAuthentication? googleAuth =
-          await googleUser?.authentication;
-
-      if (googleAuth != null) {
-        final credential = GoogleAuthProvider.credential(
-          accessToken: googleAuth.accessToken,
-          idToken: googleAuth.idToken,
-        );
-
-        UserCredential userCredential =
-            await FirebaseAuth.instance.signInWithCredential(credential);
-
-        // Navigate to home screen on successful login
+      if (googleUser == null) {
+        // User cancelled the Google sign-in process
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(
-                    "Welcome ${userCredential.user?.displayName ?? 'User'}!")),
-          );
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(
-                userName: userCredential.user?.displayName,
-              ),
-            ),
-          );
+          setState(() => _isLoading = false);
         }
+        return;
+      }
+
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      final UserCredential userCredential =
+          await FirebaseAuth.instance.signInWithCredential(credential);
+
+      if (mounted) {
+        final displayName = userCredential.user?.displayName;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              displayName != null && displayName.isNotEmpty
+                  ? "Welcome, $displayName!"
+                  : "Login Successful!",
+            ),
+          ),
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(userName: displayName),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Google Login Error: $e")),
+          SnackBar(content: Text("Google Sign-In Error: $e")),
         );
       }
     } finally {
@@ -73,41 +81,56 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // 2. Function to send OTP
+  // 2. Send OTP Logic
   Future<void> _sendOTP() async {
-    final phoneNumber = _phoneController.text.trim();
-    if (phoneNumber.isEmpty || phoneNumber.length < 10) {
+    final rawPhoneNumber = _phoneController.text.trim();
+    if (rawPhoneNumber.length != 10 || int.tryParse(rawPhoneNumber) == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter a valid phone number")),
+        const SnackBar(
+          content: Text("Please enter a valid 10-digit phone number"),
+        ),
       );
       return;
     }
 
+    final String fullPhoneNumber = "+91$rawPhoneNumber";
     setState(() => _isLoading = true);
 
     await FirebaseAuth.instance.verifyPhoneNumber(
-      phoneNumber: phoneNumber,
+      phoneNumber: fullPhoneNumber,
+      timeout: const Duration(seconds: 60),
       verificationCompleted: (PhoneAuthCredential credential) async {
-        // On automatic verification
-        final userCredential =
-            await FirebaseAuth.instance.signInWithCredential(credential);
-        if (mounted) {
-          setState(() => _isLoading = false);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(
-                userName: userCredential.user?.phoneNumber,
+        try {
+          final userCredential =
+              await FirebaseAuth.instance.signInWithCredential(credential);
+          if (mounted) {
+            setState(() => _isLoading = false);
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => HomeScreen(
+                  userName: userCredential.user?.phoneNumber,
+                ),
               ),
-            ),
-          );
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            setState(() => _isLoading = false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("Auto-verification failed: $e")),
+            );
+          }
         }
       },
       verificationFailed: (FirebaseAuthException e) {
         if (mounted) {
           setState(() => _isLoading = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Verification Failed: ${e.message}")),
+            SnackBar(
+              content:
+                  Text("Verification Failed: ${e.message ?? 'Unknown error'}"),
+            ),
           );
         }
       },
@@ -119,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
             _isLoading = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("OTP sent!")),
+            const SnackBar(content: Text("OTP sent successfully!")),
           );
         }
       },
@@ -129,12 +152,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // 3. Function to verify OTP and login
+  // 3. Verify OTP Logic
   Future<void> _verifyOTP() async {
     final smsCode = _otpController.text.trim();
-    if (smsCode.isEmpty || smsCode.length < 6) {
+    if (smsCode.length != 6 || int.tryParse(smsCode) == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Enter a valid 6-digit OTP")),
+        const SnackBar(content: Text("Please enter a valid 6-digit OTP")),
       );
       return;
     }
@@ -142,19 +165,17 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      PhoneAuthCredential credential = PhoneAuthProvider.credential(
+      final PhoneAuthCredential credential = PhoneAuthProvider.credential(
         verificationId: _verificationId,
         smsCode: smsCode,
       );
 
-      UserCredential userCredential =
+      final UserCredential userCredential =
           await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  "Phone Login Successful: ${userCredential.user?.phoneNumber}")),
+          const SnackBar(content: Text("Login Successful!")),
         );
         Navigator.pushReplacement(
           context,
@@ -167,8 +188,11 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final errorMsg = e is FirebaseAuthException
+            ? (e.message ?? "Authentication error occurred")
+            : e.toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Invalid OTP: $e")),
+          SnackBar(content: Text("Invalid OTP: $errorMsg")),
         );
       }
     } finally {
@@ -178,6 +202,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _skipLogin() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -185,17 +216,11 @@ class _LoginScreenState extends State<LoginScreen> {
         title: const Text("GymGo Login / Signup"),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const HomeScreen(),
-                ),
-              );
-            },
+            onPressed: _skipLogin,
             child: const Text(
-              "Login Later >",
-              style: TextStyle(color: Colors.white70),
+              "Skip",
+              style:
+                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -211,18 +236,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const SizedBox(height: 40),
                     const Text(
-                      "Welcome!",
+                      "Welcome to GymGo!",
                       style:
                           TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 30),
-
-                    // Google Sign-In Button
                     ElevatedButton.icon(
                       onPressed: _signInWithGoogle,
                       icon: const Icon(Icons.g_mobiledata, size: 30),
-                      label: const Text("Sign in with Google"),
+                      label: const Text("Continue with Google"),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -230,16 +253,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 30),
                     const Divider(thickness: 2),
                     const SizedBox(height: 20),
-
-                    // Phone Auth Section
                     if (!_isOtpSent) ...[
                       TextField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
+                        maxLength: 10,
                         decoration: const InputDecoration(
-                          labelText: "Phone Number (+91)",
+                          labelText: "Phone Number",
+                          hintText: "Enter 10 digit number",
                           border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.phone),
+                          prefixIcon: Padding(
+                            padding: EdgeInsets.all(14.0),
+                            child: Text(
+                              "+91",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          counterText: "",
                         ),
                       ),
                       const SizedBox(height: 15),
@@ -248,13 +281,21 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: const Text("Send OTP"),
                       ),
                     ] else ...[
+                      const Text(
+                        "Enter the 6-digit OTP sent to your phone",
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 15),
                       TextField(
                         controller: _otpController,
                         keyboardType: TextInputType.number,
+                        maxLength: 6,
                         decoration: const InputDecoration(
-                          labelText: "Enter OTP (6 digits)",
+                          labelText: "Enter 6-digit OTP",
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.lock),
+                          counterText: "",
                         ),
                       ),
                       const SizedBox(height: 15),
@@ -262,7 +303,25 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: _verifyOTP,
                         child: const Text("Verify OTP & Login"),
                       ),
+                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _isOtpSent = false;
+                            _otpController.clear();
+                          });
+                        },
+                        child: const Text("Change Phone Number"),
+                      ),
                     ],
+                    const SizedBox(height: 20),
+                    TextButton(
+                      onPressed: _skipLogin,
+                      child: const Text(
+                        "Explore App Without Logging In",
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
                   ],
                 ),
               ),

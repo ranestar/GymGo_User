@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "728988209635-0nr60ufhq5r2c7daok7sdj5sdjk7lucp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gymaggregator.fitness_app",
+            "certificate_hash": "c53989fa2568b124432fca9e9c6d02f3c429532a"
+          }
+        },
+        {
           "client_id": "728988209635-srqhgtkt2pu1buppaopr5upke0safllu.apps.googleusercontent.com",
           "client_type": 3
         }
