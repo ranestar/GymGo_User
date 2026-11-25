@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/theme/app_theme_palette.dart';
 import '../../gym_discovery/presentation/home_screen.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
@@ -135,7 +134,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                 // Gender Dropdown
                 DropdownButtonFormField<String>(
-                  value: _selectedGender,
+                  initialValue: _selectedGender,
                   decoration: const InputDecoration(
                     labelText: "Gender",
                     border: OutlineInputBorder(),
