@@ -198,7 +198,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                 // Blood Group Dropdown
                 DropdownButtonFormField<String>(
-                  value: _selectedBloodGroup,
+                  initialValue: _selectedBloodGroup,
                   decoration: const InputDecoration(
                     labelText: "Blood Group",
                     border: OutlineInputBorder(),
