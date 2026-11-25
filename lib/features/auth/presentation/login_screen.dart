@@ -19,59 +19,36 @@ class _LoginScreenState extends State<LoginScreen> {
   String _verificationId = "";
   bool _isLoading = false;
 
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    _otpController.dispose();
-    super.dispose();
-  }
-
   // 1. Google Sign-In Logic
   Future<void> _signInWithGoogle() async {
     setState(() => _isLoading = true);
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) {
-        // User cancelled the Google sign-in process
+      final GoogleSignInAuthentication? googleAuth =
+          await googleUser?.authentication;
+
+      if (googleAuth != null) {
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+
+        await FirebaseAuth.instance.signInWithCredential(credential);
+
         if (mounted) {
-          setState(() => _isLoading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Login Successful!")),
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
         }
-        return;
-      }
-
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      final UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
-
-      if (mounted) {
-        final displayName = userCredential.user?.displayName;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              displayName != null && displayName.isNotEmpty
-                  ? "Welcome, $displayName!"
-                  : "Login Successful!",
-            ),
-          ),
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => HomeScreen(userName: displayName),
-          ),
-        );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Google Sign-In Error: $e")),
+          SnackBar(content: Text("Google Login Error: $e")),
         );
       }
     } finally {
@@ -84,11 +61,10 @@ class _LoginScreenState extends State<LoginScreen> {
   // 2. Send OTP Logic
   Future<void> _sendOTP() async {
     final rawPhoneNumber = _phoneController.text.trim();
-    if (rawPhoneNumber.length != 10 || int.tryParse(rawPhoneNumber) == null) {
+    if (rawPhoneNumber.isEmpty || rawPhoneNumber.length < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter a valid 10-digit phone number"),
-        ),
+            content: Text("Please enter a valid 10-digit phone number")),
       );
       return;
     }
@@ -100,51 +76,31 @@ class _LoginScreenState extends State<LoginScreen> {
       phoneNumber: fullPhoneNumber,
       timeout: const Duration(seconds: 60),
       verificationCompleted: (PhoneAuthCredential credential) async {
-        try {
-          final userCredential =
-              await FirebaseAuth.instance.signInWithCredential(credential);
-          if (mounted) {
-            setState(() => _isLoading = false);
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => HomeScreen(
-                  userName: userCredential.user?.phoneNumber,
-                ),
-              ),
-            );
-          }
-        } catch (e) {
-          if (mounted) {
-            setState(() => _isLoading = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Auto-verification failed: $e")),
-            );
-          }
+        await FirebaseAuth.instance.signInWithCredential(credential);
+        setState(() => _isLoading = false);
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
         }
       },
       verificationFailed: (FirebaseAuthException e) {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content:
-                  Text("Verification Failed: ${e.message ?? 'Unknown error'}"),
-            ),
-          );
-        }
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Verification Failed: ${e.message}")),
+        );
       },
       codeSent: (String verId, int? resendToken) {
-        if (mounted) {
-          setState(() {
-            _verificationId = verId;
-            _isOtpSent = true;
-            _isLoading = false;
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("OTP sent successfully!")),
-          );
-        }
+        setState(() {
+          _verificationId = verId;
+          _isOtpSent = true;
+          _isLoading = false;
+        });
+        // Removed phone number display from SnackBar as requested
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("OTP sent successfully!")),
+        );
       },
       codeAutoRetrievalTimeout: (String verId) {
         _verificationId = verId;
@@ -155,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
   // 3. Verify OTP Logic
   Future<void> _verifyOTP() async {
     final smsCode = _otpController.text.trim();
-    if (smsCode.length != 6 || int.tryParse(smsCode) == null) {
+    if (smsCode.isEmpty || smsCode.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please enter a valid 6-digit OTP")),
       );
@@ -165,34 +121,27 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final PhoneAuthCredential credential = PhoneAuthProvider.credential(
+      PhoneAuthCredential credential = PhoneAuthProvider.credential(
         verificationId: _verificationId,
         smsCode: smsCode,
       );
 
-      final UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
+      await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (mounted) {
+        // Removed phone number display, showing only success message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Login Successful!")),
         );
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (context) => HomeScreen(
-              userName: userCredential.user?.phoneNumber,
-            ),
-          ),
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
         );
       }
     } catch (e) {
       if (mounted) {
-        final errorMsg = e is FirebaseAuthException
-            ? (e.message ?? "Authentication error occurred")
-            : e.toString();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Invalid OTP: $errorMsg")),
+          SnackBar(content: Text("Invalid OTP: $e")),
         );
       }
     } finally {
@@ -302,16 +251,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ElevatedButton(
                         onPressed: _verifyOTP,
                         child: const Text("Verify OTP & Login"),
-                      ),
-                      const SizedBox(height: 10),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _isOtpSent = false;
-                            _otpController.clear();
-                          });
-                        },
-                        child: const Text("Change Phone Number"),
                       ),
                     ],
                     const SizedBox(height: 20),
